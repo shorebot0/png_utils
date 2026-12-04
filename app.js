@@ -115,14 +115,17 @@
       const a=document.createElement('a');a.href=activeFile().url;a.download=activeFile().file.name;a.click();showStatus('Original PNG downloaded.');return;
     }
     if(state.tab==='batch'){
-      const original=state.active;
+      const original=state.active, targetWidth=+$('width').value, targetHeight=+$('height').value;
       for(let i=0;i<state.files.length;i++){
-        selectFile(i);const c=document.createElement('canvas');drawOutput(c);
+        selectFile(i);
+        $('width').value=targetWidth; $('height').value=targetHeight;
+        const c=document.createElement('canvas');drawOutput(c);
         const d=dimensions(),suffix=$('suffix').checked?'-'+d.w+'x'+d.h:'';
         await exportCanvas(c,safeName(state.files[i].file.name)+suffix);
         await new Promise(r=>setTimeout(r,120));
       }
-      selectFile(original);showStatus('Batch export started for '+state.files.length+' files.');return;
+      selectFile(original);$('width').value=targetWidth;$('height').value=targetHeight;renderPreview();
+      showStatus('Batch export started for '+state.files.length+' files.');return;
     }
     const c=document.createElement('canvas');drawOutput(c);
     const name=safeName($('filename').value||'image');
