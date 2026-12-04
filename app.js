@@ -25,7 +25,7 @@
   function currentDimensions(){ const f=activeFile(); return f?{w:f.img.naturalWidth,h:f.img.naturalHeight}:null; }
   function setDefaults(){
     const d=currentDimensions(); if(!d)return;
-    $('width').value=d.w; $('height').value=d.h;
+    $('width').value=128; $('height').value=192;
     $('canvas-width').value=d.w; $('canvas-height').value=d.h;
     $('crop-x').value=0; $('crop-y').value=0;
     $('crop-width').value=d.w; $('crop-height').value=d.h;
