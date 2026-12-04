@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10131b">
+<meta name="description" content="A private, browser-based PNG utility for resizing, canvas adjustment, cropping, batch processing and image inspection.">
+<title>PNG Toolkit</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#" aria-label="PNG Toolkit home"><span class="brand-mark">P</span><span>PNG <b>TOOLKIT</b><small>IMAGE UTILITIES</small></span></a>
+  <span class="privacy"><i></i> LOCAL PROCESSING · FILES STAY IN YOUR BROWSER</span>
+</header>
+<main class="shell">
+  <section class="intro">
+    <div class="eyebrow">BROWSER-BASED IMAGE WORKBENCH</div>
+    <h1>Small tools. <span>Pixel-perfect</span> results.</h1>
+    <p>Resize, prepare and inspect PNG assets without uploading them anywhere.</p>
+  </section>
+
+  <section class="workspace">
+    <aside class="sidebar">
+      <div class="side-label">WORKSPACE</div>
+      <button class="nav-item active" data-tab="resize"><span>↗</span> Resize</button>
+      <button class="nav-item" data-tab="canvas"><span>▧</span> Canvas</button>
+      <button class="nav-item" data-tab="crop"><span>⌗</span> Crop</button>
+      <button class="nav-item" data-tab="batch"><span>▦</span> Batch</button>
+      <button class="nav-item" data-tab="inspect"><span>ⓘ</span> Inspect</button>
+      <div class="side-note"><b>Privacy first</b><p>Images are processed locally using your browser. Nothing is sent to a server.</p></div>
+    </aside>
+
+    <div class="panel">
+      <div class="panel-heading">
+        <div><div class="eyebrow" id="module-kicker">IMAGE TRANSFORM</div><h2 id="module-title">Resize PNG</h2><p id="module-desc">Set exact dimensions or scale pixel art by an integer factor.</p></div>
+        <button class="button quiet" id="clear-btn" type="button">Clear image</button>
+      </div>
+
+      <section class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Choose PNG images">
+        <input id="file-input" type="file" accept="image/png,.png" multiple hidden>
+        <div class="upload-icon">＋</div><strong>Drop PNG files here</strong><span>or <u>browse files</u> · PNG only</span>
+      </section>
+
+      <div id="editor" class="editor hidden">
+        <div class="asset-strip">
+          <div class="thumb-wrap"><img id="source-thumb" alt="Source preview"></div>
+          <div class="asset-info"><strong id="source-name">image.png</strong><span id="source-meta">128 × 192 · 24 KB</span></div>
+          <span class="file-count" id="file-count">1 FILE</span>
+        </div>
+
+        <div class="preview-grid">
+          <div class="preview-card"><div class="preview-label">SOURCE</div><div class="checker"><img id="source-preview" alt="Original PNG preview"></div><div class="preview-meta" id="source-size">—</div></div>
+          <div class="preview-card"><div class="preview-label">OUTPUT PREVIEW</div><div class="checker"><canvas id="preview" width="1" height="1" aria-label="Resized image preview"></canvas></div><div class="preview-meta" id="output-size">—</div></div>
+        </div>
+
+        <div id="settings-resize" class="settings">
+          <div class="settings-title">DIMENSIONS</div>
+          <div class="field-grid">
+            <label>Width <span>PX</span><input id="width" type="number" min="1" max="12000" value="256"></label>
+            <label>Height <span>PX</span><input id="height" type="number" min="1" max="12000" value="384"></label>
+          </div>
+          <label class="check-row"><input id="lock-ratio" type="checkbox" checked> Preserve aspect ratio</label>
+          <div class="settings-title spaced">RESAMPLING</div>
+          <div class="field-grid">
+            <label class="full">Scaling method<select id="resample"><option value="pixelated">Nearest Neighbor — crisp pixels</option><option value="smooth">Smooth — high quality</option></select></label>
+          </div>
+          <div class="quick-scales"><span>QUICK SCALE</span><button data-scale="1">1×</button><button data-scale="2">2×</button><button data-scale="3">3×</button><button data-scale="4">4×</button><button data-scale="0.5">½×</button></div>
+        </div>
+
+        <div id="settings-canvas" class="settings hidden">
+          <div class="settings-title">CANVAS DIMENSIONS</div>
+          <div class="field-grid"><label>Width <span>PX</span><input id="canvas-width" type="number" min="1" max="12000"></label><label>Height <span>PX</span><input id="canvas-height" type="number" min="1" max="12000"></label></div>
+          <div class="field-grid"><label class="full">Anchor<select id="anchor"><option value="center">Center</option><option value="top-left">Top left</option><option value="top">Top center</option><option value="bottom">Bottom center</option></select></label></div>
+          <p class="hint">Artwork remains at its original size. New canvas area is transparent; artwork may be clipped if the canvas is smaller.</p>
+        </div>
+
+        <div id="settings-crop" class="settings hidden">
+          <div class="settings-title">CROP BOUNDS</div>
+          <div class="field-grid"><label>X offset <span>PX</span><input id="crop-x" type="number" min="0" value="0"></label><label>Y offset <span>PX</span><input id="crop-y" type="number" min="0" value="0"></label><label>Width <span>PX</span><input id="crop-width" type="number" min="1"></label><label>Height <span>PX</span><input id="crop-height" type="number" min="1"></label></div>
+          <p class="hint">Crop coordinates are measured from the top-left corner of the source image.</p>
+        </div>
+
+        <div id="settings-batch" class="settings hidden">
+          <div class="settings-title">BATCH OUTPUT</div>
+          <p class="hint">The current Resize settings are applied to every selected PNG. Files are exported individually so each download remains a normal PNG.</p>
+          <label class="check-row"><input id="suffix" type="checkbox" checked> Add output dimensions to filenames</label>
+        </div>
+
+        <div id="settings-inspect" class="settings hidden">
+          <div class="settings-title">IMAGE DETAILS</div>
+          <div class="stats-grid" id="stats"></div>
+        </div>
+
+        <div class="export-row">
+          <label class="filename-field">OUTPUT NAME<input id="filename" type="text" value="resized-image"></label>
+          <button class="button primary" id="export-btn" type="button">↓ Export PNG</button>
+        </div>
+        <div class="status" id="status" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+  <footer><span>PNG TOOLKIT · VERSION 0.1.0</span><span>MADE FOR CLEAN, CONSISTENT IMAGE ASSETS</span></footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
