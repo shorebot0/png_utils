@@ -9,7 +9,7 @@ A lightweight, browser-based PNG utility. Image processing happens locally in th
 - **Crop:** crop to exact pixel bounds.
 - **Batch:** resize multiple PNGs using the current resize settings.
 - **Inspect:** review dimensions, aspect ratio, file size and a basic transparency sample.
-- **Art Transform:** drag visible artwork within a fixed-size frame, resize it proportionally from corner handles, zoom from 200% to 800%, undo, reset, center and export at the original frame dimensions.
+- **Art Transform:** drag visible artwork within a fixed-size frame, resize it proportionally from corner handles, flip horizontally or vertically, zoom from 200% to 800%, undo, reset, center and export at the original frame dimensions.
 - **Export:** download processed images as PNG.
 
 ## Run locally
