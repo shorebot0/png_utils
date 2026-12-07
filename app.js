@@ -156,7 +156,7 @@
   function spriteZoom(){
     const f=activeFile();if(!f)return 4;
     if(!state.sprite.fit)return state.sprite.zoom;
-    const stage=$('sprite-stage'),w=f.img.naturalWidth,h=f.img.naturalHeight;
+    const stage=$('sprite-stage-wrap'),w=f.img.naturalWidth,h=f.img.naturalHeight;
     return Math.max(1,Math.min(4,(stage.clientWidth-28)/w,620/h));
   }
   function pushSpriteHistory(){
