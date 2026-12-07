@@ -28,7 +28,7 @@
       <button class="nav-item" data-tab="crop"><span>⌗</span> Crop</button>
       <button class="nav-item" data-tab="batch"><span>▦</span> Batch</button>
       <button class="nav-item" data-tab="inspect"><span>ⓘ</span> Inspect</button>
-      <button class="nav-item" data-tab="sprite"><span>✥</span> Sprite Editor</button>
+      <button class="nav-item" data-tab="sprite"><span>✥</span> Art Transform</button>
       <div class="side-note"><b>Privacy first</b><p>Images are processed locally using your browser. Nothing is sent to a server.</p></div>
     </aside>
 
@@ -101,7 +101,7 @@
             </div></div>
             <div class="sprite-actions"><button type="button" class="button quiet" id="sprite-undo">↶ Undo</button><button type="button" class="button quiet" id="sprite-reset">Reset</button><button type="button" class="button quiet" id="sprite-center">Center</button></div>
           </div>
-          <div class="sprite-stage-wrap"><div class="sprite-stage" id="sprite-stage"><canvas id="sprite-canvas" width="1" height="1" aria-label="Sprite transform editing canvas"></canvas></div></div>
+          <div class="sprite-stage-wrap"><div class="sprite-stage" id="sprite-stage"><canvas id="sprite-canvas" width="1" height="1" aria-label="Art transform editing canvas"></canvas></div></div>
           <div class="sprite-readout"><span id="sprite-frame-readout">OUTPUT FRAME —</span><span id="sprite-scale-readout">ART SCALE —</span><span id="sprite-position-readout">POSITION —</span></div>
           <p class="hint">Drag the visible artwork to move it. Drag a corner handle to resize it proportionally. The frame stays fixed; anything outside it is clipped on export.</p>
           <div class="sprite-export"><label class="filename-field">OUTPUT NAME<input id="sprite-filename" type="text" value="sprite-adjusted"></label><button class="button primary" id="sprite-export" type="button">↓ Export PNG</button></div>
