@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  const state = { files: [], active: 0, tab: 'resize', sprite: { zoom: 4, fit: false, rect: null, original: null, crop: null, history: [], drag: null } };
+  const state = { files: [], active: 0, tab: 'resize', sprite: { zoom: 4, fit: false, rect: null, original: null, crop: null, flipX: false, flipY: false, history: [], drag: null } };
   const tabs = {
     resize: ['IMAGE TRANSFORM','Resize PNG','Set exact dimensions or scale pixel art by an integer factor.'],
     canvas: ['CANVAS EDITOR','Adjust Canvas','Change the transparent canvas without scaling the artwork.'],
@@ -150,7 +150,7 @@
     state.sprite.crop=crop;
     state.sprite.original={x:minX,y:minY,w:crop.w,h:crop.h};
     state.sprite.rect={...state.sprite.original};
-    state.sprite.history=[];state.sprite.zoom=4;state.sprite.fit=false;state.sprite.drag=null;
+    state.sprite.history=[];state.sprite.zoom=4;state.sprite.fit=false;state.sprite.flipX=false;state.sprite.flipY=false;state.sprite.drag=null;
     renderSprite();
   }
   function spriteZoom(){
@@ -160,8 +160,15 @@
     return Math.max(1,Math.min(4,(stage.clientWidth-28)/w,620/h));
   }
   function pushSpriteHistory(){
-    const r=state.sprite.rect;state.sprite.history.push({...r});
+    state.sprite.history.push({rect:{...state.sprite.rect},flipX:state.sprite.flipX,flipY:state.sprite.flipY});
     if(state.sprite.history.length>40)state.sprite.history.shift();
+  }
+  function drawSpriteArtwork(ctx,image,crop,r,flipX,flipY){
+    ctx.save();
+    ctx.translate(r.x+(flipX?r.w:0),r.y+(flipY?r.h:0));
+    ctx.scale(flipX?-1:1,flipY?-1:1);
+    ctx.drawImage(image,crop.x,crop.y,crop.w,crop.h,0,0,r.w,r.h);
+    ctx.restore();
   }
   function renderSprite(){
     const f=activeFile(),canvas=$('sprite-canvas');if(!f||!canvas)return;
@@ -169,7 +176,7 @@
     canvas.width=w;canvas.height=h;
     canvas.style.width=(w*zoom)+'px';canvas.style.height=(h*zoom)+'px';
     const ctx=canvas.getContext('2d');ctx.clearRect(0,0,w,h);ctx.imageSmoothingEnabled=false;
-    ctx.drawImage(f.img,state.sprite.crop.x,state.sprite.crop.y,state.sprite.crop.w,state.sprite.crop.h,r.x,r.y,r.w,r.h);
+    drawSpriteArtwork(ctx,f.img,state.sprite.crop,r,state.sprite.flipX,state.sprite.flipY);
     // Selection boundary and four corner handles are editor-only overlays.
     ctx.save();ctx.strokeStyle='#00bfa5';ctx.lineWidth=Math.max(.35,1/zoom);ctx.setLineDash([2/zoom,2/zoom]);ctx.strokeRect(r.x,r.y,r.w,r.h);ctx.setLineDash([]);
     const handle=Math.max(2.2,4/zoom);
@@ -212,15 +219,22 @@
     renderSprite();e.preventDefault();
   }
   function spritePointerUp(){state.sprite.drag=null;}
-  function resetSprite(){if(!state.sprite.original)return;pushSpriteHistory();state.sprite.rect={...state.sprite.original};renderSprite();}
+  function resetSprite(){if(!state.sprite.original)return;pushSpriteHistory();state.sprite.rect={...state.sprite.original};state.sprite.flipX=false;state.sprite.flipY=false;renderSprite();}
+  function flipSprite(axis){
+    if(!state.sprite.rect)return;
+    pushSpriteHistory();
+    if(axis==='horizontal')state.sprite.flipX=!state.sprite.flipX;
+    else state.sprite.flipY=!state.sprite.flipY;
+    renderSprite();
+  }
   function centerSprite(){if(!state.sprite.rect||!activeFile())return;pushSpriteHistory();const d=currentDimensions(),r=state.sprite.rect;state.sprite.rect={...r,x:(d.w-r.w)/2,y:(d.h-r.h)/2};renderSprite();}
-  function undoSprite(){const previous=state.sprite.history.pop();if(previous){state.sprite.rect=previous;renderSprite();}}
+  function undoSprite(){const previous=state.sprite.history.pop();if(previous){state.sprite.rect=previous.rect;state.sprite.flipX=previous.flipX;state.sprite.flipY=previous.flipY;renderSprite();}}
   async function exportSprite(){
     if(!activeFile()||!state.sprite.rect)return;
     const f=activeFile(),d=currentDimensions(),r=state.sprite.rect,c=document.createElement('canvas');
     c.width=d.w;c.height=d.h;
     const ctx=c.getContext('2d');ctx.clearRect(0,0,d.w,d.h);ctx.imageSmoothingEnabled=false;
-    ctx.drawImage(f.img,state.sprite.crop.x,state.sprite.crop.y,state.sprite.crop.w,state.sprite.crop.h,r.x,r.y,r.w,r.h);
+    drawSpriteArtwork(ctx,f.img,state.sprite.crop,r,state.sprite.flipX,state.sprite.flipY);
     const ok=await exportCanvas(c,safeName($('sprite-filename').value||'sprite-adjusted'));
     if(ok)showStatus('Exported fixed-frame sprite: '+d.w+' × '+d.h+'.');
   }
@@ -230,6 +244,8 @@
   $('sprite-canvas').addEventListener('pointermove',spritePointerMove);
   $('sprite-canvas').addEventListener('pointerup',spritePointerUp);
   $('sprite-canvas').addEventListener('pointercancel',spritePointerUp);
+  $('sprite-flip-h').addEventListener('click',()=>flipSprite('horizontal'));
+  $('sprite-flip-v').addEventListener('click',()=>flipSprite('vertical'));
   $('sprite-reset').addEventListener('click',resetSprite);
   $('sprite-center').addEventListener('click',centerSprite);
   $('sprite-undo').addEventListener('click',undoSprite);
