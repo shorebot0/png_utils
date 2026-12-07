@@ -8,7 +8,7 @@
     crop: ['IMAGE TRANSFORM','Crop PNG','Extract an exact rectangular region from the source image.'],
     batch: ['BATCH PROCESSING','Batch Resize','Apply the current resize settings to every selected PNG.'],
     inspect: ['IMAGE INFORMATION','Inspect PNG','Review image dimensions, file size and transparency.'],
-    sprite: ['SPRITE TRANSFORM','Sprite Editor','Move and resize the visible artwork inside a fixed export frame.']
+    sprite: ['ART TRANSFORM','Art Transform','Move, scale and position artwork inside a fixed output frame.']
   };
   const clamp = (n,min,max) => Math.max(min,Math.min(max,n));
   const activeFile = () => state.files[state.active];
@@ -136,7 +136,7 @@
     const ok=await exportCanvas(c,name);if(ok)showStatus('Exported '+name+'.png');
   }
 
-  // Sprite Editor: isolate the visible alpha bounds as a movable object.
+  // Art Transform: isolate the visible alpha bounds as a movable object.
   function initializeSprite(){
     const f=activeFile(); if(!f)return;
     const w=f.img.naturalWidth,h=f.img.naturalHeight;
